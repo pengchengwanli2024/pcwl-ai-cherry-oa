@@ -1,0 +1,49 @@
+# Node
+node_modules/
+dist/
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+envs/
+venv/
+ENV/
+.venv
+
+# 模型和数据
+models/
+data/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# Electron
+out/
+build/
+
+# 设置文件（可能包含敏感信息）
+data/settings.json
