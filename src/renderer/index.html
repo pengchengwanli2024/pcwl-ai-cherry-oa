@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地AI工作台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>🤖 AI工作台</h1>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-page="chat">
+                    <span class="icon">💬</span>
+                    <span>智能对话</span>
+                </button>
+                <button class="nav-item" data-page="image">
+                    <span class="icon">🎨</span>
+                    <span>文生图</span>
+                </button>
+                <button class="nav-item" data-page="video">
+                    <span class="icon">🎬</span>
+                    <span>文生视频</span>
+                </button>
+                <button class="nav-item" data-page="document">
+                    <span class="icon">📄</span>
+                    <span>文档助手</span>
+                </button>
+                <button class="nav-item" data-page="settings">
+                    <span class="icon">⚙️</span>
+                    <span>设置</span>
+                </button>
+            </nav>
+            <div class="status-bar">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">连接中...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 聊天页面 -->
+            <div class="page active" id="page-chat">
+                <div class="page-header">
+                    <h2>智能对话</h2>
+                    <div class="model-selector">
+                        <select id="llmModel">
+                            <option value="">选择模型...</option>
+                        </select>
+                        <button class="btn-secondary" id="downloadLLM">下载模型</button>
+                    </div>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-container">
+                        <textarea id="chatInput" placeholder="输入你的问题..."></textarea>
+                        <button class="btn-primary" id="sendChat">发送</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文生图页面 -->
+            <div class="page" id="page-image">
+                <div class="page-header">
+                    <h2>文生图 / 图生图</h2>
+                    <div class="model-selector">
+                        <select id="sdModel">
+                            <option value="stabilityai/stable-diffusion-xl-base-1.0">SDXL Base</option>
+                            <option value="black-forest-labs/FLUX.1-dev">FLUX.1-dev</option>
+                        </select>
+                        <button class="btn-secondary" id="downloadSD">下载模型</button>
+                    </div>
+                </div>
+                <div class="image-generator">
+                    <div class="input-panel">
+                        <div class="form-group">
+                            <label>提示词 (Prompt)</label>
+                            <textarea id="imagePrompt" placeholder="描述你想要生成的图像..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>负面提示词 (Negative Prompt)</label>
+                            <textarea id="negativePrompt" placeholder="描述你不想要的内容..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>宽度</label>
+                                <input type="number" id="imageWidth" value="1024" min="256" max="2048" step="64">
+                            </div>
+                            <div class="form-group">
+                                <label>高度</label>
+                                <input type="number" id="imageHeight" value="1024" min="256" max="2048" step="64">
+                            </div>
+                            <div class="form-group">
+                                <label>步数</label>
+                                <input type="number" id="imageSteps" value="20" min="1" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>引导强度</label>
+                                <input type="number" id="imageGuidance" value="7.5" min="1" max="20" step="0.5">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>参考图片 (可选，用于图生图)</label>
+                            <input type="file" id="imageInput" accept="image/*">
+                        </div>
+                        <button class="btn-primary btn-large" id="generateImage">生成图像</button>
+                    </div>
+                    <div class="output-panel">
+                        <div class="image-preview" id="imagePreview">
+                            <p class="placeholder">生成的图像将显示在这里</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文生视频页面 -->
+            <div class="page" id="page-video">
+                <div class="page-header">
+                    <h2>文生视频 / 图生视频</h2>
+                    <div class="model-selector">
+                        <select id="videoModel">
+                            <option value="stabilityai/stable-video-diffusion-img2vid-xt">SVD-XT</option>
+                        </select>
+                        <button class="btn-secondary" id="downloadVideo">下载模型</button>
+                    </div>
+                </div>
+                <div class="video-generator">
+                    <div class="input-panel">
+                        <div class="form-group">
+                            <label>输入图片 (必需)</label>
+                            <input type="file" id="videoImageInput" accept="image/*">
+                            <div class="image-preview-small" id="videoImagePreview"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>视频帧数</label>
+                            <input type="number" id="videoFrames" value="25" min="14" max="25">
+                        </div>
+                        <div class="form-group">
+                            <label>运动强度</label>
+                            <input type="range" id="motionBucket" min="1" max="255" value="127">
+                            <span id="motionValue">127</span>
+                        </div>
+                        <button class="btn-primary btn-large" id="generateVideo">生成视频</button>
+                        <div class="warning-box" id="videoWarning">
+                            ⚠️ 视频生成需要强大的GPU（建议8GB+显存），CPU模式可能非常慢
+                        </div>
+                    </div>
+                    <div class="output-panel">
+                        <div class="video-preview" id="videoPreview">
+                            <p class="placeholder">生成的视频将显示在这里</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文档助手页面 -->
+            <div class="page" id="page-document">
+                <div class="page-header">
+                    <h2>文档助手 (RAG)</h2>
+                </div>
+                <div class="document-assistant">
+                    <div class="input-panel">
+                        <div class="form-group">
+                            <label>上传文档 (PDF)</label>
+                            <input type="file" id="documentInput" accept=".pdf">
+                            <button class="btn-secondary" id="uploadDocument">上传并索引</button>
+                        </div>
+                        <div class="document-list" id="documentList">
+                            <p class="placeholder">暂无已索引的文档</p>
+                        </div>
+                    </div>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="documentChatMessages"></div>
+                        <div class="chat-input-container">
+                            <textarea id="documentChatInput" placeholder="基于文档提问..."></textarea>
+                            <button class="btn-primary" id="sendDocumentChat">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置页面 -->
+            <div class="page" id="page-settings">
+                <div class="page-header">
+                    <h2>设置</h2>
+                </div>
+                <div class="settings-panel">
+                    <div class="setting-section">
+                        <h3>模型路径</h3>
+                        <div class="form-group">
+                            <label>模型存储目录</label>
+                            <div class="path-selector">
+                                <input type="text" id="modelPath" readonly>
+                                <button class="btn-secondary" id="selectModelPath">选择</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setting-section">
+                        <h3>硬件设置</h3>
+                        <div class="form-group">
+                            <label>设备类型</label>
+                            <select id="deviceType">
+                                <option value="auto">自动检测</option>
+                                <option value="cuda">CUDA (NVIDIA GPU)</option>
+                                <option value="cpu">CPU</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>显存优化</label>
+                            <input type="checkbox" id="enableOffload" checked>
+                            <span>启用模型CPU卸载（降低显存占用）</span>
+                        </div>
+                    </div>
+                    <div class="setting-section">
+                        <h3>系统信息</h3>
+                        <div id="systemInfo" class="system-info"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">处理中...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
